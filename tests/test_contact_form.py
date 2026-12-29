@@ -98,8 +98,8 @@ class ContactFormTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 503)
         self.assertIn(b"email delivery is not configured yet", response.data)
-        self.assertIn(b"MAIL_USERNAME, MAIL_PASSWORD", response.data)
         self.assertNotIn(b"sent successfully", response.data)
+        self.assertNotIn(b"MAIL_PASSWORD", response.data)
         smtp.assert_not_called()
         combined_logs = "\n".join(logs.output)
         self.assertIn("MAIL_USERNAME", combined_logs)
@@ -112,11 +112,13 @@ class ContactFormTests(unittest.TestCase):
         )
         with patch("app.db.session.add"), patch("app.db.session.commit"), patch(
             "app.smtplib.SMTP"
-        ) as smtp, self.assertLogs(contact_app.app.logger, level="ERROR"):
+        ) as smtp, self.assertLogs(contact_app.app.logger, level="ERROR") as logs:
             response = self.client.post("/", data=self.form_data)
 
         self.assertEqual(response.status_code, 503)
-        self.assertIn(b"MAIL_PASSWORD", response.data)
+        self.assertIn(b"email delivery is not configured yet", response.data)
+        self.assertNotIn(b"MAIL_PASSWORD", response.data)
+        self.assertIn("MAIL_PASSWORD", "\n".join(logs.output))
         smtp.assert_not_called()
 
     def test_smtp_auth_error_logs_app_password_hint_without_secret(self):

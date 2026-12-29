@@ -1,5 +1,29 @@
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Virtual environments
 venv/
+.venv/
+env/
+
+# Python cache and bytecode
 __pycache__/
 *.py[cod]
-instance/*.db
+*$py.class
+
+# Private local database and instance data
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
